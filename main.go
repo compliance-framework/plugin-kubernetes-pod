@@ -262,6 +262,17 @@ func (l *CompliancePlugin) EvaluatePolicies(ctx context.Context, request *proto.
 				}
 
 				newFinding := func() *proto.Finding {
+
+					controls := make([]*proto.ControlReference, 0)
+
+					for _, control := range podResult.Controls {
+						controls = append(controls, &proto.ControlReference{
+							Class:        control.Class,
+							ControlId:    control.ControlID,
+							StatementIds: control.StatementIDs,
+						})
+					}
+
 					return &proto.Finding{
 						ID:        uuid.New().String(),
 						UUID:      findingUUID.String(),
@@ -276,7 +287,7 @@ func (l *CompliancePlugin) EvaluatePolicies(ctx context.Context, request *proto.
 						Subjects:            subjects,
 						Components:          components,
 						RelatedObservations: []*proto.RelatedObservation{{ObservationUUID: observation.ID}},
-						Controls:            nil,
+						Controls:            controls,
 					}
 				}
 
